@@ -192,8 +192,6 @@
     -webkit-appearance:none; appearance:none; flex:1; height:4px;
     background:var(--border); border-radius:2px; outline-offset:4px;
   }
-  .swarm-loading{ font-size:11px; color:var(--ink-faint); align-self:center; padding:0 6px; }
-  .swarm-loading.is-error{ color:var(--saa); }
   .coverage-note{ font-size:10.5px; color:var(--ink-faint); margin-top:5px; }
   .coverage-note b{ color:#c78fe0; font-weight:600; }
   .coverage-note i{ color:#e8808f; font-style:normal; font-weight:600; }
@@ -373,7 +371,6 @@
           <button class="layer-tab" data-layer="field" aria-pressed="false">Field intensity</button>
           <button class="layer-tab" data-layer="decl" aria-pressed="true">Declination &amp; agonic lines</button>
           <button class="layer-tab" data-layer="incl" aria-pressed="false">Inclination &amp; dip equator</button>
-          <button class="layer-tab" data-layer="swarm" aria-pressed="false" title="Every Swarm-A measurement over the anomaly since 2013, month by month">🛰 Swarm archive</button>
         </div>
         <div class="layer-tabs">
           <button class="layer-tab" id="cdcToggle" aria-pressed="false" title="CDC mortality by state, as a percent of the national rate: 1999-2022 by cause, 1999-2026 for all causes">🏥 CDC mortality</button>
@@ -383,8 +380,6 @@
           <button class="layer-tab" id="sunToggle" aria-pressed="false" title="Latitudes where the midday sun climbs high enough for year-round vitamin D synthesis">☀ UVB latitudes</button>
           <button class="layer-tab" id="tierToggle" aria-pressed="false" title="Tier 1 and 2 locations as ranked in the source document">◆ Tier 1–2 sites</button>
           <button class="layer-tab" id="passToggle" aria-pressed="false">🛰 Real satellite pass</button>
-          <button class="layer-tab" id="swarmTrackToggle" aria-pressed="true" hidden title="The ground tracks Swarm-A actually flew on the representative day of this month">🛰 Ground tracks</button>
-          <span class="swarm-loading" id="swarmLoading" hidden>Loading the Swarm archive…</span>
         </div>
       </div>
       <div class="map-canvas-wrap" id="mapCanvasWrap">
@@ -441,26 +436,7 @@
         </label>
       </div>
 
-      <div class="panel card" id="swarmPanel" hidden>
-        <h2>Swarm-A measurements</h2>
-        <div class="stat">
-          <div class="label">Lowest measured field (2.5°&nbsp;cell mean)</div>
-          <div class="value" id="swarmMin">—</div>
-          <div class="delta" id="swarmMinDelta">—</div>
-        </div>
-        <div class="stat">
-          <div class="label">Where it was measured</div>
-          <div class="value" id="swarmPos">—</div>
-          <div class="delta" id="swarmPosNote">—</div>
-        </div>
-        <div class="stat">
-          <div class="label">Mean orbit altitude flown</div>
-          <div class="value" id="swarmAlt">—</div>
-          <div class="delta" id="swarmAltNote">—</div>
-        </div>
-      </div>
-
-      <div class="panel card" id="saaPanel">
+      <div class="panel card">
         <h2>South Atlantic Anomaly</h2>
         <div class="stat">
           <div class="label">Minimum field strength (460&nbsp;km)</div>
@@ -474,7 +450,7 @@
         </div>
       </div>
 
-      <div class="panel card" id="polePanel">
+      <div class="panel card">
         <h2>North magnetic pole</h2>
         <div class="stat">
           <div class="label">Position (nearest observed year)</div>
@@ -591,21 +567,6 @@
         <div class="factor">
           <div class="factor-head"><span class="sw" style="background:linear-gradient(90deg,#a93bc4,#2da97c)"></span> Inclination (I) — runs east–west</div>
           <p><b>Isoclinic lines</b> — contours of magnetic dip, the angle the field makes with the horizontal. Straight down at the north magnetic pole (+90°), straight up at the south (−90°), and perfectly level along the <b>dip equator</b> (0°). These are the lines that genuinely run <b>east–west</b>, and the dip equator is the one that has been migrating north. Switch on <b>◇ Isoclinic lines</b> to draw this family over either of the other layers, so isogonic and isoclinic can be read together the way a paper magnetic chart shows them — the agonic line and the dip equator cross over northern South America.</p>
-        </div>
-      </div>
-
-      <h2>Swarm archive</h2>
-      <div class="factor-grid">
-        <div class="factor">
-          <div class="factor-head"><span class="sw" style="background:linear-gradient(90deg,hsl(32 28% 14%),hsl(14 88% 56%))"></span> What this layer is</div>
-          <p>Every Swarm&#8209;A reading over the anomaly since the satellite started returning data in <b>December 2013</b>, one step per month — around 34,000 measurements a month, averaged into 2.5° cells. This is the only layer on the site that is <b>measured rather than modelled</b>: no spherical harmonics, no interpolation between epochs, just what the magnetometer recorded.</p>
-          <p>A month of sampling covers the box from about 330 ground tracks, which is dense enough that the same cells are filled month after month — that is what makes the steps comparable. The blue lines are the real tracks flown on one representative day of that month; they move around between months, which is why they are drawn <i>over</i> the averaged field rather than being the field.</p>
-        </div>
-        <div class="factor">
-          <div class="factor-head"><span class="sw" style="background:#5ab8ff"></span> The altitude correction</div>
-          <p>Swarm&#8209;A has not flown at one height. It started at <b>508&nbsp;km</b>, sank to about 447&nbsp;km by 2020, was deliberately <b>raised</b> to 498&nbsp;km in 2023, and has since fallen to <b>423&nbsp;km</b>. The field grows stronger as the satellite drops into it — roughly 10&nbsp;nT per kilometre here — so the raw readings carry the shape of the orbit, not just the shape of the field.</p>
-          <p>How badly: across the archive the <b>raw</b> monthly figures track altitude at r&nbsp;=&nbsp;−0.74, and they say the anomaly <i>strengthened</i> by about 315&nbsp;nT. Every reading is therefore corrected to a common radius of 6,831&nbsp;km (about 460&nbsp;km, the height the model grids use) on the dipole relation F&nbsp;∝&nbsp;r⁻³ before anything is averaged. Corrected, the altitude correlation drops to r&nbsp;=&nbsp;0.28 and the anomaly <b>weakens by about 390&nbsp;nT</b> — the same sign and size as the model's own −310&nbsp;nT over those years, which is an independent check rather than an assumption. The altitude actually flown each month is in the side panel so the size of the correction stays visible.</p>
-          <p>Two smaller things, for completeness. The headline figure is the lowest 2.5° <i>cell</i>, which is a mean of around 25 readings; the single lowest reading of the month gives the same trend but jumps about four times as much between months. And in 11 of the 157 months the ground tracks clustered and left part of the box unsampled — those cells are interpolated from the same cell either side in time, and the count is shown whenever it applies.</p>
         </div>
       </div>
 
@@ -792,7 +753,6 @@
   const imgData = offCtx.createImageData(lonN, latN);
 
   function paintHeatmap(layer, epochIdx){
-    if (layer === 'swarm') layer = 'field';   // only reachable while the archive is loading
     const y = epochs[epochIdx];
     const arrF = D.F[y], arrD = D.D0[y], arrI = D.I0[y];
     const data = imgData.data;
@@ -816,31 +776,6 @@
       }
     }
     offCtx.putImageData(imgData, 0, 0);
-  }
-
-  // The measured field, painted straight into the equirect texture over the box the satellite
-  // data covers. Not the model grid: these are averages of real readings, so the cells stop at
-  // the edge of the box and nothing is drawn outside it. No antimeridian case -- the box runs
-  // -100 to 20 and never crosses it.
-  function paintSwarm(){
-    const H = SWARM, f = H.field[state.swarmIdx], step = H.cell_deg;
-    const la0 = H.box.lat[0], lo0 = H.box.lon[0];
-    const [dLo, dHi] = H.domain;
-    for (let li=0; li<H.nlat; li++){
-      for (let oi=0; oi<H.nlon; oi++){
-        const v = f[li*H.nlon + oi];
-        if (v === null || v === undefined) continue;
-        const lat = la0 + li*step, lon = lo0 + oi*step;
-        const [x0, y1] = lonLatToXY(lon, lat);            // lat is the cell's SOUTH edge, so
-        const [x1, y0] = lonLatToXY(lon + step, lat + step); // this is its bottom-left in texture y
-        const t = Math.max(0, Math.min(1, (dHi - v) / (dHi - dLo)));
-        const c = fieldColorRGB(Math.pow(t, 0.75));
-        ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
-        // +1 on each side: adjacent cells must overlap by a texel or seams show through
-        ctx.fillRect(Math.floor(x0), Math.floor(y0),
-                     Math.ceil(x1-x0)+1, Math.ceil(y1-y0)+1);
-      }
-    }
   }
 
   // ---------- marching squares contour ----------
@@ -902,58 +837,7 @@
   // is IGRF-14's predictive secular-variation segment, a forecast. Scrubbing defaults to "today"
   // (the latest real data) and only reaches the forecast years once the toggle is switched on.
   const CUTOFF_IDX = epochs.map(y=>meta.source_of[y]).lastIndexOf('mco_chaos');
-  // The archive is a megabyte or so and only one tab needs it, so it is fetched the first time
-  // that tab is opened rather than shipped with the page. Everything else loads as before.
-  let SWARM = null, swarmState = 'idle';   // idle | loading | ready | failed
-  const swarmWaiting = [];
-  function loadSwarm(after){
-    if (swarmState === 'ready') return after(true);
-    // a second click while the fetch is in flight waits on the same fetch rather than being
-    // dropped, which would leave its "Loading…" chip up for good
-    swarmWaiting.push(after);
-    if (swarmState === 'loading') return;
-    swarmState = 'loading';
-    const settle = ok => { while (swarmWaiting.length) swarmWaiting.shift()(ok); };
-    const el = document.createElement('script');
-    el.src = 'data/swarm_history.js';
-    el.onload = () => {
-      SWARM = window.SWARM_HISTORY;
-      if (!SWARM || !SWARM.months || !SWARM.months.length){ swarmState = 'failed'; return settle(false); }
-      // one domain for the whole archive, measured from it: a per-month domain would rescale
-      // the colours every step and hide the very change the tab exists to show
-      let lo = Infinity, hi = -Infinity;
-      for (const month of SWARM.field) for (const v of month){
-        if (v === null) continue;
-        if (v < lo) lo = v;
-        if (v > hi) hi = v;
-      }
-      // Clipped to the same band as the field layer rather than stretched over the archive's
-      // full range. The box reaches ~35,000 nT at its southern corners, and letting that set the
-      // top of the ramp flattens the anomaly itself -- the 2,000 nT that actually matters here
-      // would land inside one or two shades. Anything calmer than the top of the band reads as
-      // background, which is the point of the clip.
-      SWARM.observed = [lo, hi];
-      SWARM.domain = FIELD_DOMAIN;
-      // The headline figure is the lowest 2.5° CELL, not the lowest single reading the builder
-      // also records. A single reading is an extreme value and jumps about 28 nT from month to
-      // month; a cell is already the mean of ~25 readings and moves 8 nT. Both give the same
-      // 13-year trend to within 13 nT, so this is pure noise reduction, not a different answer
-      // -- and on a tab about small changes, a series with four times the signal-to-noise is
-      // the difference between seeing the change and seeing the sampling.
-      SWARM.lowCell = SWARM.field.map(f => {
-        let v = Infinity, k = -1;
-        for (let i = 0; i < f.length; i++) if (f[i] < v){ v = f[i]; k = i; }
-        const li = Math.floor(k / SWARM.nlon), oi = k % SWARM.nlon, half = SWARM.cell_deg / 2;
-        return [v, SWARM.box.lat[0] + li*SWARM.cell_deg + half,
-                   SWARM.box.lon[0] + oi*SWARM.cell_deg + half];
-      });
-      swarmState = 'ready';
-      settle(true);
-    };
-    el.onerror = () => { swarmState = 'failed'; settle(false); };
-    document.head.appendChild(el);
-  }
-  const state = { layer:'decl', epochIdx: CUTOFF_IDX, swarmIdx: 0, playing:false, probe:null, showPass:false, showProjection:false, showVolcanoes:false, showSun:false, showTiers:false, showIsoclinic:false, showCDC:false, cdcCause:'heart', showSwarmTracks:true };
+  const state = { layer:'decl', epochIdx: CUTOFF_IDX, playing:false, probe:null, showPass:false, showProjection:false, showVolcanoes:false, showSun:false, showTiers:false, showIsoclinic:false, showCDC:false, cdcCause:'heart' };
   // The scrubber's own bounds, which the mortality overlay narrows. A timelapse that spends
   // most of its run on a blank map is showing the shape of CDC's publishing history rather
   // than anything that happened on the ground, so while the overlay is on the scrubber is
@@ -970,40 +854,25 @@
     return (a >= 0 && b >= a) ? [a, b] : null;
   }
   function minAllowedIdx(){
-    if (isSwarm()) return 0;
     const r = cdcEpochRange();
     return r ? Math.min(r[0], fieldMaxIdx()) : 0;
   }
   function maxAllowedIdx(){
-    // the archive tab scrubs months, not epochs -- a different axis on the same control
-    if (isSwarm()) return SWARM.months.length - 1;
     const r = cdcEpochRange();
     // the forecast years carry no mortality data either, so the overlay caps both ends
     return r ? Math.max(minAllowedIdx(), Math.min(r[1], fieldMaxIdx())) : fieldMaxIdx();
   }
-  // the one index the scrubber is currently driving
-  function scrubIdx(){ return isSwarm() ? state.swarmIdx : state.epochIdx; }
-  function setScrubIdx(i){ if (isSwarm()) state.swarmIdx = i; else state.epochIdx = i; }
   let playTimer = null;
 
   const layerCfg = {
     field: { name:'Field intensity (F)', unit:'nT', ring:true },
     decl:  { name:'Declination (D) & isogonic lines', unit:'°', ring:false },
     incl:  { name:'Inclination (I) & dip equator', unit:'°', ring:false },
-    swarm: { name:'Swarm-A measured field', unit:'nT', ring:true },
   };
-  const isSwarm = () => state.layer === 'swarm' && swarmState === 'ready';
-  // the epoch whose model data lines up with the month the archive scrubber is on
-  function swarmEpochIdx(){
-    const yr = +SWARM.months[state.swarmIdx].slice(0, 4);
-    let best = 0;
-    for (let i = 0; i < epochs.length; i++) if (epochs[i] <= yr) best = i;
-    return best;
-  }
 
   // the emphasised contour per layer: 0 declination is the agonic line (runs north-south),
   // 0 inclination is the dip equator (runs east-west)
-  const EMPHASIS = { field: 22000, decl: 0, incl: 0, swarm: 22000 };
+  const EMPHASIS = { field: 22000, decl: 0, incl: 0 };
   const INCL_CLAMP = 90;
 
   // ---------- main render: paints the equirect texture, then pushes it to the sphere ----------
@@ -1017,23 +886,12 @@
     const y = epochs[state.epochIdx];
     const tier = lodFor(cam.dist);
     if (TEX_W !== tier.texW) setTexSize(tier.texW, tier.texH);
-    const swarm = isSwarm();
-    if (!swarm) paintHeatmap(state.layer, state.epochIdx);
+    paintHeatmap(state.layer, state.epochIdx);
 
     const w = TEX_W, h = TEX_H;
     ctx.imageSmoothingEnabled = true;
     ctx.fillStyle = '#05080c';
     ctx.fillRect(0,0,w,h);
-    if (swarm){
-      paintSwarm();
-      texture.needsUpdate = true;
-      updateVectorLayers(tier);
-      updateProbeMarker();
-      updateLegend();
-      updateStats();
-      if (state.probe) updateProbeReadout();
-      return;
-    }
     // each heatmap texel is a sample AT lons[lo], so it must be drawn centred on that longitude,
     // not starting there -- otherwise the colour field sits half a cell (2°, ~220 km) east of
     // the contour lines and markers that use the same data. The second draw covers the
@@ -1174,11 +1032,7 @@
     const cfg = layerCfg[state.layer];
     const el = document.getElementById('legend');
     let gradient, lo, hi;
-    if (isSwarm()){
-      gradient = `linear-gradient(90deg, ${fieldColor(0)}, ${fieldColor(.5)}, ${fieldColor(1)})`;
-      lo = `≥${fmtNum(FIELD_DOMAIN[1])} nT (calm)`;
-      hi = `≤${fmtNum(FIELD_DOMAIN[0])} nT (anomalous)`;
-    } else if (state.layer==='field' || state.layer==='swarm'){
+    if (state.layer==='field'){
       gradient = `linear-gradient(90deg, ${fieldColor(0)}, ${fieldColor(.5)}, ${fieldColor(1)})`;
       lo = `≥${fmtNum(FIELD_DOMAIN[1])} nT (calm)`; hi = `≤${fmtNum(FIELD_DOMAIN[0])} nT (anomalous)`;
     } else if (state.layer==='incl'){
@@ -1196,10 +1050,7 @@
     const curTier = lodFor(cam.dist);
     const closeNote = cam.dist < VECTOR_ZOOM_DIST
       ? '' : ' — zoom in closer for finer-grained lines';
-    const extra = isSwarm()
-      ? `<div class="row"><span class="swatch" style="background:#5ab8ff"></span> Swarm-A ground tracks, ${SWARM.track_day[state.swarmIdx] || ''}</div>
-         <div class="row" style="color:var(--ink-faint)">Colour is measured field, averaged over the month into ${SWARM.cell_deg}° cells. Nothing is drawn outside the box the satellite data covers; the SAA centre track below is the model's, for comparison.</div>`
-      : (state.layer==='field' || state.layer==='swarm')
+    const extra = state.layer==='field'
       ? `<div class="row"><span class="swatch" style="background:#ffd9a0"></span> isodynamic lines, every ${fmtNum(curTier.fieldStep)}&nbsp;nT</div>
          <div class="row"><span class="swatch" style="background:#5ab8ff"></span> 22,000&nbsp;nT line (emphasised)</div>`
       : state.layer==='incl'
@@ -1207,9 +1058,7 @@
          <div class="row"><span class="swatch" style="background:#5ab8ff"></span> dip equator, 0° (emphasised)</div>`
       : `<div class="row"><span class="swatch" style="background:#eef1f6"></span> isogonic lines, every ${curTier.declStep}°${closeNote}</div>
          <div class="row"><span class="swatch" style="background:#5ab8ff"></span> agonic line, 0° (emphasised) — runs north–south</div>`;
-    const tight = isSwarm()
-      ? `<div class="row" style="color:var(--ink-faint);font-size:10px;max-width:220px">Measured, not modelled — no contours are drawn over it.</div>`
-      : state.layer==='incl'
+    const tight = state.layer==='incl'
       ? `<div class="row" style="color:var(--ink-faint);font-size:10px;max-width:220px">Dip is the angle the field makes with the horizontal: 0° at the dip equator, ±90° at the magnetic poles.</div>`
       : `<div class="row" style="color:var(--ink-faint);font-size:10px;max-width:220px">Lines packed tight = the field is changing fast over a short distance.</div>`;
     let passRow = '';
@@ -1291,10 +1140,6 @@
   function fmtNum(n, d=0){ return n.toLocaleString('en-US', {maximumFractionDigits:d, minimumFractionDigits:d}); }
 
   function updateStats(){
-    if (isSwarm()){ updateSwarmStats(); return; }
-    document.getElementById('swarmPanel').hidden = true;
-    document.getElementById('saaPanel').hidden = false;
-    document.getElementById('polePanel').hidden = false;
     const idxE = state.epochIdx, y = epochs[idxE];
     document.getElementById('yearLabel').textContent = y;
     const src = meta.source_of[y];
@@ -1349,15 +1194,10 @@
     ctx2.setTransform(dpr,0,0,dpr,0,0);
     ctx2.clearRect(0,0,cw,ch);
 
-    // the sparkline spans exactly what the scrubber can reach, so the two always agree.
-    // On the archive tab that is the measured minimum per month, which is the series the tab
-    // exists to show -- the model's own curve would be a different quantity on the same axes.
-    const swarm = isSwarm();
-    const lo = swarm ? 0 : minAllowedIdx();
-    const epochsView = swarm ? SWARM.months.slice() : epochs.slice(lo, maxAllowedIdx()+1);
-    // the builder drops any month it got no data for, so every stored month has a minimum
-    const vals = swarm ? SWARM.lowCell.map(m => m[0])
-                       : epochsView.map(y=>meta.saa_center[y][2]);
+    // the sparkline spans exactly what the scrubber can reach, so the two always agree
+    const lo = minAllowedIdx();
+    const epochsView = epochs.slice(lo, maxAllowedIdx()+1);
+    const vals = epochsView.map(y=>meta.saa_center[y][2]);
     const vMin = Math.min(...vals), vMax = Math.max(...vals);
     const pad = 6;
     function px(i){ return pad + i/Math.max(1, epochsView.length-1) * (cw-2*pad); }
@@ -1387,7 +1227,7 @@
     ctx2.strokeStyle = SAA_COLOR; ctx2.lineWidth = 1.6; ctx2.stroke();
 
     // current epoch marker, in sparkline coordinates rather than absolute epoch index
-    const i = Math.max(0, Math.min(vals.length-1, scrubIdx() - lo));
+    const i = Math.max(0, Math.min(vals.length-1, state.epochIdx - lo));
     ctx2.strokeStyle = 'rgba(238,241,246,0.5)'; ctx2.lineWidth=1;
     ctx2.beginPath(); ctx2.moveTo(px(i),8); ctx2.lineTo(px(i),ch-4); ctx2.stroke();
     ctx2.fillStyle = '#eef1f6';
@@ -1395,50 +1235,7 @@
 
     document.getElementById('sparkMin').textContent = epochsView[0] + ' · ' + fmtNum(vals[0]) + ' nT';
     document.getElementById('sparkMax').textContent = epochsView[epochsView.length-1] + ' · ' + fmtNum(vals[vals.length-1]) + ' nT';
-    document.getElementById('sparkTitle').textContent = swarm
-      ? `Swarm-A measured minimum, ${epochsView[0]}–${epochsView[epochsView.length-1]}`
-      : `SAA minimum field, ${epochsView[0]}–${epochsView[epochsView.length-1]}`;
-  }
-
-  // What the archive tab puts in the side panel: the measured minimum, the altitude it was
-  // measured from, and the change since the first month. The altitude line is not decoration --
-  // Swarm-A has dropped ~84 km since 2013 and the raw readings therefore show the anomaly
-  // getting STRONGER by ~290 nT while it is in fact weakening, so the correction behind this
-  // number is the difference between the tab being right and being backwards.
-  function updateSwarmStats(){
-    const H = SWARM, i = state.swarmIdx;
-    document.getElementById('swarmPanel').hidden = false;
-    document.getElementById('saaPanel').hidden = true;
-    document.getElementById('polePanel').hidden = true;
-    const [yy, mm] = H.months[i].split('-');
-    const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    document.getElementById('yearLabel').textContent = MON[+mm-1] + ' ' + yy;
-    const badge = document.getElementById('eraBadge');
-    badge.textContent = 'Swarm-A measured';
-    badge.className = 'era-badge mco_chaos';
-    document.getElementById('eraCaption').textContent =
-      `${H.product}, ${H.sampling} sampling, averaged into ${H.cell_deg}° cells and corrected to `
-      + `${fmtNum(H.ref_radius_km)} km. Ground tracks shown are ${H.track_day[i] || '—'}.`;
-    document.getElementById('forecastFlag').hidden = true;
-    document.getElementById('mapCanvasWrap').style.borderStyle = 'solid';
-    document.getElementById('mapCanvasWrap').style.borderColor = '';
-
-    const m = H.lowCell[i], m0 = H.lowCell[0];
-    document.getElementById('swarmMin').textContent = m ? fmtNum(m[0]) + ' nT' : '—';
-    const d = (m && m0) ? m[0] - m0[0] : null;
-    const dEl = document.getElementById('swarmMinDelta');
-    dEl.textContent = d === null ? '—'
-      : `${d<=0?'↓':'↑'} ${fmtNum(Math.abs(d))} nT since ${H.months[0]}`;
-    dEl.className = 'delta ' + (d <= 0 ? 'down' : 'up');
-    document.getElementById('swarmPos').textContent = m ? `${fmtNum(m[1],1)}°, ${fmtNum(m[2],1)}°` : '—';
-    document.getElementById('swarmPosNote').textContent =
-      `centre of the lowest 2.5° cell${H.gaps && H.gaps[i] ? ` · ${H.gaps[i]} of ${H.nlat*H.nlon} cells interpolated this month` : ''}`;
-    const r = H.mean_radius_km[i];
-    document.getElementById('swarmAlt').textContent = r ? fmtNum(r - 6371, 0) + ' km' : '—';
-    const r0 = H.mean_radius_km[0];
-    document.getElementById('swarmAltNote').textContent = (r && r0)
-      ? `${fmtNum(r-r0,1)} km since ${H.months[0]} — corrected out of the figures above`
-      : '';
+    document.getElementById('sparkTitle').textContent = `SAA minimum field, ${epochsView[0]}–${epochsView[epochsView.length-1]}`;
   }
 
   // ---------- probe helper ----------
@@ -1463,29 +1260,16 @@
   }
   // the readout follows the current epoch, so scrubbing or playing the timelapse with a probe
   // placed shows that point's field changing through time (render() calls this on every epoch)
-  // the measured cell the probe is standing in, or null if it is outside the box
-  function swarmCellAt(lon, lat){
-    const H = SWARM, st = H.cell_deg;
-    const li = Math.floor((lat - H.box.lat[0]) / st), oi = Math.floor((lon - H.box.lon[0]) / st);
-    if (li < 0 || li >= H.nlat || oi < 0 || oi >= H.nlon) return null;
-    const v = H.field[state.swarmIdx][li * H.nlon + oi];
-    return (v === null || v === undefined) ? null : v;
-  }
   function updateProbeReadout(){
     const { lon, lat } = state.probe;
-    // On the archive tab the F row shows what Swarm actually measured there that month; the
-    // rest of the rows stay model values, because the satellite measures F only.
-    const measured = isSwarm() ? swarmCellAt(lon, lat) : null;
-    const yEp = epochs[isSwarm() ? swarmEpochIdx() : state.epochIdx];
+    const yEp = epochs[state.epochIdx];
     const s = sampleAt(lon, lat, yEp);
     const f = s.F, d = s.D, sv = s.dFdt;
     const c = meta.saa_center[yEp];
     const dist = haversine(lon,lat,c[0],c[1]);
     document.getElementById('probeBox').hidden = false;
     document.getElementById('pLL').textContent = `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
-    document.getElementById('pF').textContent = isSwarm()
-      ? (measured === null ? 'no measurements here' : fmtNum(measured) + ' nT (measured)')
-      : fmtNum(f) + ' nT';
+    document.getElementById('pF').textContent = fmtNum(f) + ' nT';
     document.getElementById('pD').textContent = (d>=0?'+':'') + d.toFixed(1) + '° (' + (d>=0?'E':'W') + ')';
     document.getElementById('pI').textContent = (s.I>=0?'+':'') + s.I.toFixed(1) + '° (' + (s.I>=0?'down':'up') + ')';
     document.getElementById('pSV').textContent = (sv>=0?'+':'') + sv.toFixed(1) + ' nT/yr';
@@ -1753,11 +1537,6 @@
   // missing during the timelapse were its width and its colour, and both are fixed here. Width
   // follows the zoom the same way the emphasised contour's does, a little thinner than that one
   // so the track reads as a path across the field rather than as another contour of it.
-  const swarmTracks = new THREE.Mesh(new THREE.BufferGeometry(),
-    new THREE.MeshBasicMaterial({ color:0x5ab8ff, side:THREE.DoubleSide, transparent:true, opacity:0.85 }));
-  swarmTracks.visible = false;
-  scene.add(swarmTracks);
-
   const saaTrackMat = new THREE.MeshBasicMaterial({ color:SAA_COLOR_HEX, side:THREE.DoubleSide });
   const saaTrackLine = new THREE.Mesh(new THREE.BufferGeometry(), saaTrackMat);
   scene.add(saaTrackLine);
@@ -1896,27 +1675,12 @@
   }
 
   function updateVectorLayers(tier){
-    const swarm = isSwarm();
-    // on the archive tab the epoch index is whatever year was last selected, which means
-    // nothing here -- the model layers that still draw (the SAA centre track) follow the year
-    // of the month being shown instead, so they advance with the scrubber
-    const yearIdx = swarm ? swarmEpochIdx() : state.epochIdx;
-    const y = epochs[yearIdx];
+    const y = epochs[state.epochIdx];
 
-    // Model contours are a different quantity from what this tab shows -- the model field at
-    // 460 km over the whole globe, against measurements inside one box -- so they are left off
-    // rather than drawn over the data and read as its contours.
-    mainContour.visible = !swarm;
-    mainContourEmph.visible = !swarm;
-    if (swarm){
-      crossContour.visible = false;
-      crossContourEmph.visible = false;
-    }
-    if (!swarm){
     // contours
     const arrFor = state.layer==='decl' ? D.D0[y] : state.layer==='incl' ? D.I0[y] : D.F[y];
-    const emphLevel = EMPHASIS[state.layer] !== undefined ? EMPHASIS[state.layer] : EMPHASIS.field;
-    const hue = state.layer==='decl' || state.layer==='incl' ? 0xeef1f6 : 0xffd9a0;
+    const emphLevel = EMPHASIS[state.layer];
+    const hue = state.layer==='field' ? 0xffd9a0 : 0xeef1f6;
     mainContourMat.color.setHex(hue);
     const pos = [];
     let emphSegs = [];
@@ -1946,18 +1710,17 @@
       setGeo(crossContour, crossPos);
       setGeoTris(crossContourEmph, ribbonPositions(crossEmph, 1.00135, emphWidthWorld()));
     }
-    }
 
     // SAA track (grows with epoch). Consecutive centres are under a degree apart, so these
     // segments need no subdivision to sit flat on the sphere.
     {
       const segs = [];
-      for (let i=1;i<=yearIdx;i++){
+      for (let i=1;i<=state.epochIdx;i++){
         const a = meta.saa_center[epochs[i-1]], b = meta.saa_center[epochs[i]];
         segs.push([[a[0],a[1]],[b[0],b[1]]]);
       }
       setGeoTris(saaTrackLine, ribbonPositions(segs, 1.0014, emphWidthWorld()*0.8));
-      const now = meta.saa_center[epochs[yearIdx]];
+      const now = meta.saa_center[epochs[state.epochIdx]];
       updateSaaMarker(now[0], now[1]);
     }
     // pole track (up to current year)
@@ -1968,20 +1731,6 @@
       const p2 = []; for (const pt of pts) p2.push(pt.x,pt.y,pt.z);
       poleTrackLine.geometry.dispose(); poleTrackLine.geometry = new THREE.BufferGeometry();
       poleTrackLine.geometry.setAttribute('position', new THREE.Float32BufferAttribute(p2,3));
-    }
-
-    // the archive month's own ground tracks. Same blue as the single-day pass overlay, because
-    // it is the same thing: where the satellite actually flew. The field underneath carries the
-    // values, so these stay one flat colour rather than competing with it.
-    if (isSwarm()){
-      const segs = [];
-      for (const pass of SWARM.tracks[state.swarmIdx]){
-        for (let i=0;i<pass.length-1;i++) segs.push([[pass[i][1],pass[i][0]],[pass[i+1][1],pass[i+1][0]]]);
-      }
-      setGeoTris(swarmTracks, ribbonPositions(segs, 1.0016, emphWidthWorld()*0.5));
-      swarmTracks.visible = state.showSwarmTracks;
-    } else {
-      swarmTracks.visible = false;
     }
 
     passTrack.visible = state.showPass && state.layer==='field';
@@ -2255,11 +2004,11 @@
     const lo = minAllowedIdx(), hi = maxAllowedIdx();
     slider.min = lo;
     slider.max = hi;
-    setScrubIdx(Math.max(lo, Math.min(hi, scrubIdx())));
-    slider.value = scrubIdx();
+    state.epochIdx = Math.max(lo, Math.min(hi, state.epochIdx));
+    slider.value = state.epochIdx;
   }
   syncSliderRange();
-  slider.addEventListener('input', ()=>{ setScrubIdx(+slider.value); render(); renderSpark(); });
+  slider.addEventListener('input', ()=>{ state.epochIdx = +slider.value; render(); renderSpark(); });
 
   const projToggle = document.getElementById('projToggle');
   projToggle.addEventListener('change', ()=>{
@@ -2283,40 +2032,13 @@
       document.querySelectorAll('.layer-tab[data-layer]').forEach(b=>b.setAttribute('aria-pressed','false'));
       btn.setAttribute('aria-pressed','true');
       state.layer = btn.dataset.layer;
-      syncLayerUI();
-      if (state.layer === 'swarm' && swarmState !== 'ready'){
-        // first visit to this tab: the archive has not been fetched yet
-        setSwarmLoading(true);
-        loadSwarm(ok => {
-          setSwarmLoading(false, ok ? null : 'Could not load the Swarm archive.');
-          syncLayerUI(); syncSliderRange(); render(); renderSpark();
-        });
-        return;
-      }
-      syncSliderRange();
-      render(); renderSpark();
+      passToggle.hidden = state.layer !== 'field'; // only a meaningful option on the field layer
+      tierToggle.hidden = state.layer !== 'decl';
+      isoclinicToggle.hidden = state.layer === 'incl';
+      syncCdcUI();
+      render();
     });
   });
-
-  // Which controls make sense on the current layer. The archive tab is its own world: the
-  // overlays all key off the epoch year, which this tab does not have.
-  function syncLayerUI(){
-    const sw = state.layer === 'swarm';
-    passToggle.hidden = state.layer !== 'field';
-    tierToggle.hidden = state.layer !== 'decl';
-    isoclinicToggle.hidden = sw || state.layer === 'incl';
-    document.getElementById('volcanoToggle').hidden = sw;
-    document.getElementById('sunToggle').hidden = sw;
-    document.getElementById('swarmTrackToggle').hidden = !sw;
-    document.getElementById('projToggle').parentElement.hidden = sw;
-    syncCdcUI();
-  }
-  function setSwarmLoading(on, err){
-    const el = document.getElementById('swarmLoading');
-    el.hidden = !on && !err;
-    el.textContent = err || 'Loading the Swarm archive…';
-    el.classList.toggle('is-error', !!err);
-  }
 
   function wireOverlayToggle(id, flag, afterToggle){
     const btn = document.getElementById(id);
@@ -2337,7 +2059,6 @@
   // a year with no state data: the scrubber visibly jumps to the nearest year that has some,
   // so it reads as "here is where the data is" rather than as data appearing from nowhere.
   wireOverlayToggle('cdcToggle', 'showCDC');
-  wireOverlayToggle('swarmTrackToggle', 'showSwarmTracks');
 
   // cause picker, only meaningful while the overlay is on and only on the declination layer
   const cdcSelect = document.getElementById('cdcCause');
@@ -2403,8 +2124,8 @@
     if (state.playing){
       playTimer = setInterval(()=>{
         const lo = minAllowedIdx(), hi = maxAllowedIdx();
-        setScrubIdx(scrubIdx() >= hi ? lo : Math.max(lo, scrubIdx() + 1));
-        slider.value = scrubIdx();
+        state.epochIdx = state.epochIdx >= hi ? lo : Math.max(lo, state.epochIdx + 1);
+        slider.value = state.epochIdx;
         render(); renderSpark();
       }, 650);
     } else {
