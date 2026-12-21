@@ -56,6 +56,14 @@ spherical-harmonic library (VirES does that server-side).
 A scheduled GitHub Action (`.github/workflows/refresh-data.yml`) runs it
 weekly and commits whatever changed; GitHub Pages redeploys on every push.
 
+The satellite file runs on its own daily schedule
+(`.github/workflows/refresh-passes.yml`, `build_data.py --passes-only`, one
+API call, ~2 s). Weekly is right for the field models — they move on a scale of
+years — but ESA publishes MAGA_LR_1B about four days behind real time, so a
+weekly rebuild left the page showing a day up to eleven days old just before
+the next run. Daily holds it at ESA's own floor of four to five days. It
+commits only when the published *day* moves, not when the fetch timestamp does.
+
 The data is split so the weekly refresh is small and the repository stays
 lean for years:
 
@@ -66,7 +74,7 @@ lean for years:
 | `data/chaos_fine_data.js` | close-zoom declination, CHAOS core + crustal field, evaluated at refresh time | weekly |
 | `data/volcano_data.js` | Smithsonian GVP Holocene volcano list (name, position, last eruption) | weekly |
 | `data/tier_data.js` | ranked sites from the source document, with the Mag and Dec axes re-scored from the live field | weekly |
-| `data/pass_data.js` | the most recent complete day of real Swarm-A 1 Hz measurements over the anomaly (ESA publishes these ~4 days behind real time) | weekly |
+| `data/pass_data.js` | the most recent complete day of real Swarm-A 1 Hz measurements over the anomaly | **daily** |
 | `data/cdc_data.js` | CDC state mortality; the all-cause series chains onto a file CDC republishes weekly | weekly |
 | `pole_data.js`, `country_data.js`, `state_data.js`, `cities_data.js`, `zip_data.js` | static reference data | never |
 

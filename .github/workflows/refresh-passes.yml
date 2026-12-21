@@ -1,0 +1,49 @@
+name: Refresh satellite passes
+
+# The weekly geomagnetic refresh is the right cadence for the field models -- they change on a
+# scale of years. The Swarm file is different: ESA publishes MAGA_LR_1B about four days behind
+# real time, so a weekly rebuild leaves the page showing a day up to eleven days old just before
+# the next run. One API call, ~2 s, so it runs daily and the page stays at ESA's own floor.
+
+on:
+  schedule:
+    # 05:43 UTC daily -- off the hour, and before the Monday field refresh so they do not race
+    - cron: '43 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data        # shares the weekly job's group: neither can commit over the other
+  cancel-in-progress: false
+
+jobs:
+  passes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Refresh the latest Swarm-A pass day
+        env:
+          VIRES_TOKEN: ${{ secrets.VIRES_TOKEN }}
+        run: python3 -u scripts/build_data.py --passes-only
+
+      - name: Commit if the published day moved
+        run: |
+          git config user.name "geomagnetic-drift-atlas-bot"
+          git config user.email "actions@users.noreply.github.com"
+          # the file carries a "fetched" timestamp that changes every run, so compare the
+          # published day instead -- otherwise this commits every single day for nothing
+          day=$(sed -n 's/.*"date":"\([0-9-]*\)".*/\1/p' data/pass_data.js | head -1)
+          if git diff --quiet -- data/pass_data.js; then
+            echo "No change at all."
+          elif [ "$(git show HEAD:data/pass_data.js | sed -n 's/.*"date":"\([0-9-]*\)".*/\1/p' | head -1)" = "$day" ]; then
+            echo "Still the same data day ($day); discarding the timestamp-only change."
+            git checkout -- data/pass_data.js
+          else
+            git add data/pass_data.js
+            git commit -m "Swarm-A passes: $day"
+            git pull --rebase --autostash && git push
+          fi

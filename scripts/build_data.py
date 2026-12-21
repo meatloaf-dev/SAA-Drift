@@ -544,6 +544,14 @@ def current_model_versions():
 
 
 if __name__ == "__main__":
+    # The satellite file is the only one that goes stale between weekly runs: ESA publishes
+    # MAGA_LR_1B about four days behind real time, so a weekly refresh leaves the page showing
+    # a day up to eleven days old just before the next run. This path rebuilds that one file
+    # from one API call, cheap enough to run daily, and touches nothing else.
+    if "--passes-only" in sys.argv:
+        write_js("data/pass_data.js", "PASS_DATA", build_passes())
+        sys.exit(0)
+
     full = "--full" in sys.argv
     history = read_js("data/field_history.js")
     versions = current_model_versions()
