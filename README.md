@@ -76,6 +76,7 @@ lean for years:
 | `data/tier_data.js` | ranked sites from the source document, with the Mag and Dec axes re-scored from the live field | weekly |
 | `data/pass_data.js` | the most recent complete day of real Swarm-A 1 Hz measurements over the anomaly | **daily** |
 | `data/cdc_data.js` | CDC state mortality; the all-cause series chains onto a file CDC republishes weekly | weekly |
+| `data/swarm_history.js` | every Swarm-A measurement over the anomaly since 2013, one step per month (fetched by the page only when that tab is opened) | weekly, one new month at a time |
 | `pole_data.js`, `country_data.js`, `state_data.js`, `cities_data.js`, `zip_data.js` | static reference data | never |
 
 A weekly run makes ~45 API calls (~4 min); a full rebuild ~230 (~20 min).
@@ -94,6 +95,14 @@ nginx serving the repo the way GitHub Pages does (gzip, correct MIME types) but
 with caching off, so an edit shows on a plain reload. Any static server works —
 `python3 -m http.server` is fine; Docker just makes it match production.
 
+The **Swarm archive** tab is the one layer that is measured rather than
+modelled: ~34,000 Swarm-A readings a month binned into 2.5° cells, back to
+December 2013, with the real ground tracks of one day per month drawn over
+them. Rebuild or extend it with `python3 scripts/build_swarm_history.py`
+(`--full` to redo every month, ~12 min; otherwise it reuses the committed file
+and fetches only what is missing). The page loads that file on demand, the
+first time the tab is opened, so it costs the other tabs nothing.
+
 ## Accuracy notes
 
 - The grids are geographic (geodetic WGS84) at heights above the ellipsoid;
@@ -107,6 +116,19 @@ with caching off, so an edit shows on a plain reload. Any static server works �
   difference across the IGRF/CHAOS join.
 - The close-zoom grid uses internal sources only (core + crustal), so it is
   not stamped with one instant's magnetospheric state.
+- Swarm-A has flown at 508 km (2013), ~447 km (2020), 498 km after a 2023
+  orbit raise, and 423 km now. F rises as the satellite drops (~10 nT/km near
+  the anomaly), so raw monthly figures track altitude at r = −0.74 and claim
+  the anomaly *strengthened* by ~315 nT. Every reading is corrected to a common
+  radius of 6,831 km on F ∝ r⁻³ before averaging; corrected, the altitude
+  correlation falls to r = 0.28 and the anomaly weakens by ~390 nT, against the
+  model's own −310 nT over the same years. The mean radius flown each month is
+  published alongside so the correction stays auditable.
+- The archive's headline figure is the lowest 2.5° cell (a mean of ~25
+  readings), not the lowest single reading: same trend to within 13 nT, about a
+  quarter of the month-to-month noise. In 11 of 157 months the ground tracks
+  clustered and left part of the box unsampled; those cells are interpolated
+  from the same cell either side in time and the count is published per month.
 - The "Site factors" tab explains what each layer measures.
 - Ranked-site scores are not transcribed. The two axes the source defines with
   numeric thresholds (Mag, Dec) are recomputed each refresh from the live field

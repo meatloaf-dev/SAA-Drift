@@ -63,6 +63,16 @@ jobs:
         continue-on-error: true
         run: python3 -u scripts/build_cdc_data.py
 
+      # One more month of Swarm measurements appears each month; the incremental path refetches
+      # only the last two (the newest is usually built before its month is over) and reuses the
+      # rest from the committed file, so this is one API call a week, not 157. Non-fatal for the
+      # same reason as the step above.
+      - name: Extend the Swarm measurement archive
+        continue-on-error: true
+        env:
+          VIRES_TOKEN: ${{ secrets.VIRES_TOKEN }}
+        run: python3 -u scripts/build_swarm_history.py
+
       - name: Commit refreshed data if changed
         run: |
           git config user.name "geomagnetic-drift-atlas-bot"
